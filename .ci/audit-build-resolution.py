@@ -58,5 +58,37 @@ for path in root.rglob("*.jar"):
 if len(coordinates) < 30:
     raise ValueError("Unexpectedly small plugin-resolution inventory")
 print(json.dumps({"coordinates":sorted(coordinates.values(), key=lambda x:(x["package"],x["version"]))}),flush=True)
-scan("build-resolution-cache", sorted(coordinates.values(),key=lambda x:(x["package"],x["version"])))
+findings = scan("build-resolution-cache", sorted(coordinates.values(),key=lambda x:(x["package"],x["version"])))
+if len(sys.argv) != 3:
+    raise ValueError("Expected plugin resolution report")
+plugins = {}
+owner = None
+for line in Path(sys.argv[2]).read_text().splitlines():
+    if not line.strip():
+        continue
+    match = re.fullmatch(r"( {3}| {6})([A-Za-z0-9_.+-]+):([A-Za-z0-9_.+-]+):jar:([A-Za-z0-9_.+-]+)",line)
+    if not match:
+        continue
+    indent, group, artifact, version = match.groups()
+    coord = (group + ":" + artifact, version)
+    if len(indent) == 3:
+        owner = coord
+        if owner in plugins:
+            raise ValueError("Duplicate plugin")
+        plugins[owner] = set()
+    elif owner is not None:
+        plugins[owner].add(coord)
+if len(plugins) < 8 or any(not members for members in plugins.values()):
+    raise ValueError("Incomplete per-plugin report")
+by_coord = {(f["package"],f["version"]): f["advisories"] for f in findings}
+owners = set()
+for owner, members in sorted(plugins.items()):
+    owners.update(members)
+    matches = [{"package": pkg,"version": ver,"advisories": by_coord[(pkg,ver)]}
+               for pkg,ver in sorted(members) if (pkg,ver) in by_coord]
+    print(json.dumps({"plugin": owner[0],"version":owner[1],"resolved":len(members),"matches":matches}),flush=True)
+unattributed = [{"package":pkg,"version":ver,"advisories":ids} for (pkg,ver),ids in sorted(by_coord.items()) if (pkg,ver) not in owners]
+print(json.dumps({"unattributed_cache_matches":unattributed}),flush=True)
+# Report effective plugin resolution, not exploitability or an exact loaded class realm.
+
 print("PLUGIN RESOLUTION INVENTORY COMPLETE — coverage is not a complete plugin execution graph or zero-CVE certification.")

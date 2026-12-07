@@ -35,4 +35,4 @@ jobs:
           env -i HOME="$tmp/home" JAVA_HOME="$JAVA_HOME" PATH="$PATH" LANG=C.UTF-8 MAVEN_OPTS="-Duser.home=$tmp/home" mvn -B -ntp -s .ci/maven-settings.xml "-Dmaven.repo.local=$tmp/repo" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:resolve-plugins -DexcludeTransitive=false "-DoutputFile=$tmp/plugins.txt"
           test -s "$tmp/plugins.txt"
           cat "$tmp/plugins.txt"
-          python3 .ci/audit-build-resolution.py "$tmp/repo"
+          python3 .ci/audit-build-resolution.py "$tmp/repo" "$tmp/plugins.txt"
