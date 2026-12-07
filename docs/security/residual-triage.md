@@ -123,3 +123,7 @@ Source: exact SHA `47f7c5fa45064042b52ef227d67a0e7ee4878715`, [Trivy job 1469782
 | gpgv | 2.4.8-4ubuntu3.1 | 1 | 0 | Not listed |
 | libexpat1 | 2.7.4-1ubuntu0.4 | 1 | 0 | Not listed |
 | librtmp1 | 2.4+20151223.gitfa8646d.1-3 | 1 | 0 | Not listed |
+
+## Targeted patch candidate
+
+Vendor notices confirmed for Ubuntu 26.04: [USN-9466-1](https://ubuntu.com/security/notices/USN-9466-1) OpenSSL 3.5.5-1ubuntu3.8; [USN-9471-1](https://ubuntu.com/security/notices/USN-9471-1) Perl 5.40.1-7ubuntu0.5; [USN-9444-1](https://ubuntu.com/security/notices/USN-9444-1) util-linux 2.41.3-3ubuntu2.4. Preserve original pinned base digests; apply only reviewed exact installed package upgrades, signed APT repository metadata, no removals, no unauthenticated repositories, no blanket upgrade. Verify exact binary versions after installation, including epoch-aware login and bsdutils. Fail rather than silently substitute if versions unavailable. The patched builder base and actual assembled runtime are scanned separately and runtime security smoke tests rerun. Signed live package repositories can retire versions; this is version-pinned, not a bit-for-bit reproducible snapshot. Future version changes need a reviewed PR. Go stdlib binary, JDK and other residual findings remain open. No image publication.

@@ -5,19 +5,22 @@ test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "$(git rev-parse HEAD)" = "${EXPECTED_SHA:?}"
 root="$(pwd)"
 scanner='aquasec/trivy:0.77.0@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c'
-builder="$(awk '$1=="FROM" {print $2; exit}' Dockerfile)"
-[[ "$builder" =~ @sha256:[0-9a-f]{64}$ ]]
+base="$(awk '$1=="FROM" {print $2; exit}' Dockerfile)"
+[[ "$base" =~ @sha256:[0-9a-f]{64}$ ]]
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 umask 077
 mkdir -p "$tmp/cache" "$tmp/reports"
 docker pull "$scanner"
-docker pull "$builder"
+docker pull "$base"
+builder="techmanage-builder-patched:$EXPECTED_SHA"
+docker build --target build-base --tag "$builder" "$root"
 tag="techmanage-image-audit:$EXPECTED_SHA"
 docker build --tag "$tag" "$root"
 docker image inspect --format 'build_base_id={{.Id}} architecture={{.Architecture}}' "$builder"
 docker image inspect --format 'runtime_id={{.Id}} architecture={{.Architecture}}' "$tag"
 for image in "$builder" "$tag"; do
+  docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint dpkg-query "$image" -W libssl3t64 openssl openssl-provider-legacy perl-base util-linux login
   echo "Binary Java version for $image"
   docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint java "$image" -version
  done

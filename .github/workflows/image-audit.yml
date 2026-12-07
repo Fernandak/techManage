@@ -4,6 +4,7 @@ on:
     branches: [main, 'fix/tm-*', 'docs/tm-*']
     paths:
       - 'Dockerfile'
+      - '.ci/patch-ubuntu-image.sh'
       - '.dockerignore'
       - 'pom.xml'
       - 'src/**'
