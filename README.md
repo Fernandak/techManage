@@ -8,7 +8,7 @@ API RESTful desenvolvida com Java + Spring Boot como parte de um desafio técnic
 Antes de rodar o projeto, certifique-se de ter as seguintes ferramentas instaladas:
 
 - OpenJDK 17
-- Maven 3.9.x
+- Maven 3.9.x ou 3.10.x (imagem de build: 3.10.2)
 - Docker *(Se for rodar com container)*
 - Git
 ---
