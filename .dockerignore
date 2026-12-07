@@ -1,7 +1,4 @@
-.git
-target
-.idea
-.vscode
-*.log
-.env
-.env.*
+**
+!pom.xml
+!src/
+!src/**
