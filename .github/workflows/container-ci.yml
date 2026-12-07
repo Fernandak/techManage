@@ -1,7 +1,7 @@
 name: Isolated container validation
 on:
   pull_request:
-    branches: [main, 'fix/tm-*']
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
     paths:
       - 'Dockerfile'
       - '.dockerignore'

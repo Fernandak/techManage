@@ -39,11 +39,12 @@ Para cada token gerado com `openssl rand -hex 32`, calcule o hash em uma sessão
 **Clone o repositório:**
 ```bash
 git clone https://github.com/Fernandak/techManage.git
+cd techManage
 ```
 
 **Execute o projeto:**
 ```bash
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 ## 🐳 Rodar com Docker
 
@@ -69,6 +70,9 @@ Cria um novo usuário
 `GET /api/users`  
 Retorna todos os usuários cadastrados
 
+### Paginação (preferencial)
+`GET /api/users/page?page=0&size=20` — página de 0 a 10000, tamanho de 1 a 100, ordenação por ID.
+
 ### 🔍 Buscar por id
 `GET /api/users/{id}`  
 Retorna um usuário pelo ID. Retorna erro 404 se não encontrado
@@ -84,7 +88,7 @@ Exclui um usuário.
 
 ## 🔗 Collection do Postman
 
-Todos os endpoints da API já estão prontos para uso na collection:
+Collection histórica de referência (configure o Bearer para a revisão atual; conteúdo externo não validado):
 [Clique aqui para acessar a collection](https://www.postman.com/blue-crescent-757535/workspace/tech-manage/collection/19646716-6af16ea5-22e9-40a8-aade-ae8b6687bef9?action=share&creator=19646716)
 
 
@@ -98,7 +102,7 @@ O H2 Console está desativado. O banco padrão é vazio e descartável; o perfil
 Execute todos os testes com:
 
 ```bash
-./mvnw test
+mvn test
 ```
 
 Inclui:
@@ -107,3 +111,11 @@ Inclui:
 - Testes de integração do controller
 
 ---
+
+## Arquitetura e evidências
+
+- [Estudo arquitetural e diagramas](docs/architecture.md)
+- [Modernização e auditoria Maven](docs/dependency-modernization.md)
+- [Auditoria de imagens](docs/security/container-audit.md)
+
+Projeto demonstrativo, não destinado a dados pessoais reais. A validação de PRs encadeados não significa publicação na branch principal.

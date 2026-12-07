@@ -1,7 +1,7 @@
 name: Isolated Java validation
 on:
   pull_request:
-    branches: [main, 'fix/tm-*']
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
 permissions:
   contents: read
 jobs:

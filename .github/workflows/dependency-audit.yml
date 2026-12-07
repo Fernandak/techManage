@@ -1,7 +1,7 @@
 name: Maven advisory inventory
 on:
   pull_request:
-    branches: [main, 'fix/tm-*']
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
     paths:
       - 'pom.xml'
       - '.ci/audit-maven.py'
