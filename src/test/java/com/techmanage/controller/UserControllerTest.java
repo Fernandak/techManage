@@ -1,6 +1,6 @@
 package com.techmanage.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.techmanage.entity.User;
 import com.techmanage.entity.UserType;
 import com.techmanage.service.UserService;

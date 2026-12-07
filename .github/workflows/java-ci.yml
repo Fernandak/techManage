@@ -15,7 +15,7 @@ jobs:
         include:
           - module: "."
             surefire: "3.5.3"
-            launcher: "1.11.4"
+            launcher: "6.0.3"
             test: "all"
     steps:
       - name: Checkout reviewed revision

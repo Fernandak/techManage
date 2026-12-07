@@ -8,18 +8,18 @@ API RESTful desenvolvida com Java + Spring Boot como parte de um desafio técnic
 Antes de rodar o projeto, certifique-se de ter as seguintes ferramentas instaladas:
 
 - OpenJDK 17
-- Maven 3.8.7
+- Maven 3.9.x
 - Docker *(Se for rodar com container)*
 - Git
 ---
 ## Tecnologias utilizadas
 
 - Java 17
-- Spring Boot 3
+- Spring Boot 4
 - Spring Data JPA
 - H2 Database (em memória)
 - Bean Validation (Jakarta)
-- JUnit 5 + Mockito
+- JUnit 6 + Mockito
 - Postman (para testes de API)
 
 ---
