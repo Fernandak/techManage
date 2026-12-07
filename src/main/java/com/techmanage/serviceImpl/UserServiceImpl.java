@@ -7,6 +7,8 @@ import com.techmanage.repository.UserRepository;
 import com.techmanage.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -18,11 +20,16 @@ public class UserServiceImpl  implements UserService {
 
     @Override
     public User createUser(User user) {
+        user.setId(null);
         return userRepository.save(user);
     }
     @Override
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+    @Override
+    public Page<User> getUserPage(Pageable pageable) {
+        return userRepository.findAll(pageable);
     }
     @Override
     public User getUserById(Long id) {
