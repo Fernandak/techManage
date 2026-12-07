@@ -17,8 +17,8 @@ tag="techmanage-image-audit:$EXPECTED_SHA"
 docker build --tag "$tag" "$root"
 docker image inspect --format 'build_base_id={{.Id}} architecture={{.Architecture}}' "$builder"
 docker image inspect --format 'runtime_id={{.Id}} architecture={{.Architecture}}' "$tag"
-docker run --rm --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-db-only
-docker run --rm --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-java-db-only
+docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-db-only
+docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-java-db-only
 docker run --rm --network none "$scanner" --version
 python3 - "$tmp/cache" <<'PY'
 import json, pathlib, sys
@@ -31,7 +31,7 @@ PY
 for target in builder runtime; do
   if [[ "$target" = builder ]]; then image="$builder"; else image="$tag"; fi
   docker save --output "$tmp/image.tar" "$image"
-  docker run --rm --network none --read-only --tmpfs /tmp:rw,size=512m     --cap-drop ALL --security-opt no-new-privileges     -v "$tmp/cache:/cache" -v "$tmp/image.tar:/input/image.tar:ro"     -v "$tmp/reports:/reports" "$scanner" image --cache-dir /cache     --input /input/image.tar --offline-scan --skip-db-update --skip-java-db-update     --scanners vuln --list-all-pkgs --format json --output "/reports/$target.json" --exit-code 0 --timeout 8m
+  docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --tmpfs /tmp:rw,size=512m     --cap-drop ALL --security-opt no-new-privileges     -v "$tmp/cache:/cache" -v "$tmp/image.tar:/input/image.tar:ro"     -v "$tmp/reports:/reports" "$scanner" image --cache-dir /cache     --input /input/image.tar --offline-scan --skip-db-update --skip-java-db-update     --scanners vuln --list-all-pkgs --format json --output "/reports/$target.json" --exit-code 0 --timeout 8m
   rm "$tmp/image.tar"
 done
 python3 .ci/summarize-image-audit.py "$tmp/reports"
