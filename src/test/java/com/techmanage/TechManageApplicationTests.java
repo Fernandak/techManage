@@ -1,5 +1,7 @@
 package com.techmanage;
 
+import com.techmanage.security.TestCredentials;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -13,6 +15,7 @@ class TechManageApplicationTests {
     @DynamicPropertySource
     static void isolatedDatabase(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> DATABASE);
+        TestCredentials.configure(registry);
     }
 
 

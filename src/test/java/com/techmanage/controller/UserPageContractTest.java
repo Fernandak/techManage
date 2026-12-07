@@ -1,5 +1,7 @@
 package com.techmanage.controller;
 
+import com.techmanage.security.TestCredentials;
+
 import com.techmanage.entity.User;
 import com.techmanage.entity.UserType;
 import com.techmanage.repository.UserRepository;
@@ -24,11 +26,19 @@ class UserPageContractTest {
     private static final String DB = "jdbc:h2:mem:techmanage_page_" + UUID.randomUUID();
     @DynamicPropertySource static void database(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> DB);
+        TestCredentials.configure(registry);
     }
 
-    @Autowired MockMvc mvc;
+    MockMvc mvc;
+    @Autowired org.springframework.web.context.WebApplicationContext context;
     @Autowired UserRepository repository;
-    @BeforeEach void clear() { repository.deleteAll(); }
+    @BeforeEach void clear() {
+        repository.deleteAll();
+        mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context)
+                .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
+                .defaultRequest(get("/").header("Authorization","Bearer "+TestCredentials.ADMIN))
+                .build();
+    }
 
     private User create(String email) {
         User user = new User();

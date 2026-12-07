@@ -1,7 +1,7 @@
-target/
 .git
-src/.gitignore
-README.md
-../Dockerfile
-*.iml
-*.md
+target
+.idea
+.vscode
+*.log
+.env
+.env.*

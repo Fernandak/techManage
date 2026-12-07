@@ -24,6 +24,16 @@ Antes de rodar o projeto, certifique-se de ter as seguintes ferramentas instalad
 
 ---
 
+## Autenticação obrigatória
+
+Defina três tokens aleatórios independentes de 32 bytes (64 caracteres hexadecimais minúsculos) com seu gerenciador de segredos. A aplicação recebe **apenas** os hashes SHA-256 do texto hexadecimal (sem quebra de linha), nas variáveis:
+
+- `TECHMANAGE_READER_SHA256`: consultas.
+- `TECHMANAGE_EDITOR_SHA256`: consultas, criação e atualização.
+- `TECHMANAGE_ADMIN_SHA256`: todas as operações, inclusive exclusão.
+
+Para cada token gerado com `openssl rand -hex 32`, calcule o hash em uma sessão segura com `printf '%s' "$TOKEN" | sha256sum` e configure somente os 64 caracteres do hash. Não registre tokens em histórico, logs, repositório ou imagens. Os três hashes são obrigatórios e distintos. Clientes enviam `Authorization: Bearer <token>`. O campo cadastral `userType` não concede privilégios. Sem autenticação: 401; sem autorização: 403. Consulte [ADR-0002](docs/adr/0002-api-access-boundary.md).
+
 ## Como rodar localmente
 
 **Clone o repositório:**
@@ -42,7 +52,10 @@ git clone https://github.com/Fernandak/techManage.git
 docker build -t techmanage-api .
 ```
 ```bash
-docker run -p 8080:8080 techmanage-api
+docker run --rm --read-only --tmpfs /tmp:rw --cap-drop ALL \
+  --security-opt no-new-privileges -p 127.0.0.1:8080:8080 \
+  -e TECHMANAGE_READER_SHA256 -e TECHMANAGE_EDITOR_SHA256 \
+  -e TECHMANAGE_ADMIN_SHA256 techmanage-api
 ```
 ---
 
@@ -75,13 +88,7 @@ Todos os endpoints da API já estão prontos para uso na collection:
 [Clique aqui para acessar a collection](https://www.postman.com/blue-crescent-757535/workspace/tech-manage/collection/19646716-6af16ea5-22e9-40a8-aade-ae8b6687bef9?action=share&creator=19646716)
 
 
-**Para acessar o H2 Console:**
-```
-http://localhost:8080/h2-console
-JDBC URL: jdbc:h2:mem:techmanagedb
-User: sa
-Password: (em branco)
-```
+O H2 Console está desativado. O banco padrão é vazio e descartável; o perfil `lab` adiciona somente registros sintéticos e mantém a autenticação obrigatória. Não use esta configuração para dados reais.
 
 ---
 

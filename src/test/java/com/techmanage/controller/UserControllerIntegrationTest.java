@@ -1,5 +1,7 @@
 package com.techmanage.controller;
 
+import com.techmanage.security.TestCredentials;
+
 import com.techmanage.entity.User;
 import com.techmanage.entity.UserType;
 import com.techmanage.repository.UserRepository;
@@ -26,6 +28,7 @@ class UserControllerIntegrationTest {
     @DynamicPropertySource
     static void isolatedDatabase(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> DATABASE);
+        TestCredentials.configure(registry);
     }
 
 
@@ -36,6 +39,10 @@ class UserControllerIntegrationTest {
     @BeforeEach
     void clearDatabase() {
         userRepository.deleteAll();
+        restTemplate.getRestTemplate().setInterceptors(java.util.List.of((request,body,execution) -> {
+            request.getHeaders().setBearerAuth(TestCredentials.ADMIN);
+            return execution.execute(request,body);
+        }));
     }
 
     @LocalServerPort
