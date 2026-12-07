@@ -10,6 +10,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import java.util.UUID;
+import java.util.Map;
 
 import java.time.LocalDate;
 
@@ -17,6 +21,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class UserControllerIntegrationTest {
+    private static final String DATABASE = "jdbc:h2:mem:techmanage_integration_" + UUID.randomUUID();
+
+    @DynamicPropertySource
+    static void isolatedDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> DATABASE);
+    }
+
 
 
     @Autowired
@@ -116,4 +127,25 @@ class UserControllerIntegrationTest {
         assertEquals("mariaatualizada@example.com", putResponse.getBody().getEmail());
     }
 
+    @Test
+    void rejectsInvalidRequestWithoutPersistingUser() {
+        long before = userRepository.count();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var request = new HttpEntity<>(Map.of("fullName", "", "email", "invalid"), headers);
+        ResponseEntity<Map> response = restTemplate.postForEntity(baseUrl(), request, Map.class);
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().containsKey("fullName"));
+        assertTrue(response.getBody().containsKey("email"));
+        assertEquals(before, userRepository.count());
+    }
+
+    @Test
+    void returnsNotFoundForAbsentUser() {
+        ResponseEntity<Map> response = restTemplate.getForEntity(baseUrl() + "/" + Long.MAX_VALUE, Map.class);
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().containsKey("erro"));
+    }
 }
