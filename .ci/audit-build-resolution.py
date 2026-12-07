@@ -52,7 +52,7 @@ for path in root.rglob("*.jar"):
     group, artifact, version = ".".join(parts[:-3]), parts[-3], parts[-2]
     if not path.name.startswith(artifact + "-" + version):
         continue
-    if not all(re.fullmatch(r"[\\w.+-]+", x) for x in (group, artifact, version)):
+    if not all(re.fullmatch(r"[A-Za-z0-9_.+-]+", x) for x in (group, artifact, version)):
         raise ValueError("Unexpected Maven coordinate")
     coordinates[(group, artifact, version)] = {"package":group+":"+artifact,"version":version,"scope":"build-resolution"}
 if len(coordinates) < 30:
