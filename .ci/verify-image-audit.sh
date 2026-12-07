@@ -17,6 +17,10 @@ tag="techmanage-image-audit:$EXPECTED_SHA"
 docker build --tag "$tag" "$root"
 docker image inspect --format 'build_base_id={{.Id}} architecture={{.Architecture}}' "$builder"
 docker image inspect --format 'runtime_id={{.Id}} architecture={{.Architecture}}' "$tag"
+for image in "$builder" "$tag"; do
+  echo "Binary Java version for $image"
+  docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint java "$image" -version
+ done
 docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-db-only
 docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges   -v "$tmp/cache:/cache" "$scanner" image --cache-dir /cache --download-java-db-only
 docker run --rm --network none "$scanner" --version

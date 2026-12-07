@@ -17,3 +17,5 @@ At exact SHA `969fc20e6a5c2ea337375b66b85ca703a3a7fce9`, [Trivy job](https://git
 ## Targeted builder remediation
 
 Replace the old pinned Maven 3.9.9 builder with official GA Maven 3.10.2 on Java 17, released 2026-11-18 and image manifest refreshed 2026-12-02. Official release history: https://maven.apache.org/docs/history.html ; Maven 3.9.15 already included a Plexus security upgrade per https://maven.apache.org/docs/3.9.15/release-notes.html . Keep the runtime digest and application code unchanged; verify the newly resolved builder and runtime in CI. No package suppression, no blind claim that all HIGH findings are fixed. Remaining OS/library findings require review by actual package, reachability, fix availability and lifecycle. Do not downgrade to an unsupported toolchain as an exposed rollback.
+
+See [residual package triage](residual-triage.md) for the final inventory disposition, JDK binary version and build-resolution audit follow-up.
