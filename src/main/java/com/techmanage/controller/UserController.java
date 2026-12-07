@@ -1,6 +1,10 @@
 package com.techmanage.controller;
 
 import com.techmanage.entity.User;
+import com.techmanage.dto.UserPageResponse;
+import com.techmanage.exception.InvalidPaginationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import com.techmanage.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +30,16 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
+    }
+    @GetMapping("/page")
+    public ResponseEntity<UserPageResponse> getUserPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        if (page < 0 || page > 10000 || size < 1 || size > 100) {
+            throw new InvalidPaginationException();
+        }
+        var result = userService.getUserPage(PageRequest.of(page, size, Sort.by("id").ascending()));
+        return ResponseEntity.ok(UserPageResponse.from(result));
     }
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {

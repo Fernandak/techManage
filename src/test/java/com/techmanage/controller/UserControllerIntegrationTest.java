@@ -1,5 +1,7 @@
 package com.techmanage.controller;
 
+import com.techmanage.security.TestCredentials;
+
 import com.techmanage.entity.User;
 import com.techmanage.entity.UserType;
 import com.techmanage.repository.UserRepository;
@@ -7,16 +9,30 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import java.util.UUID;
+import java.util.Map;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class UserControllerIntegrationTest {
+    private static final String DATABASE = "jdbc:h2:mem:techmanage_integration_" + UUID.randomUUID();
+
+    @DynamicPropertySource
+    static void isolatedDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> DATABASE);
+        TestCredentials.configure(registry);
+    }
+
 
 
     @Autowired
@@ -25,6 +41,10 @@ class UserControllerIntegrationTest {
     @BeforeEach
     void clearDatabase() {
         userRepository.deleteAll();
+        restTemplate.getRestTemplate().setInterceptors(java.util.List.of((request,body,execution) -> {
+            request.getHeaders().setBearerAuth(TestCredentials.ADMIN);
+            return execution.execute(request,body);
+        }));
     }
 
     @LocalServerPort
@@ -116,4 +136,25 @@ class UserControllerIntegrationTest {
         assertEquals("mariaatualizada@example.com", putResponse.getBody().getEmail());
     }
 
+    @Test
+    void rejectsInvalidRequestWithoutPersistingUser() {
+        long before = userRepository.count();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var request = new HttpEntity<>(Map.of("fullName", "", "email", "invalid"), headers);
+        ResponseEntity<Map> response = restTemplate.postForEntity(baseUrl(), request, Map.class);
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().containsKey("fullName"));
+        assertTrue(response.getBody().containsKey("email"));
+        assertEquals(before, userRepository.count());
+    }
+
+    @Test
+    void returnsNotFoundForAbsentUser() {
+        ResponseEntity<Map> response = restTemplate.getForEntity(baseUrl() + "/" + Long.MAX_VALUE, Map.class);
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().containsKey("erro"));
+    }
 }

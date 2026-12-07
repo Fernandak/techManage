@@ -1,0 +1,38 @@
+name: Maven build resolution inventory
+on:
+  pull_request:
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
+    paths:
+      - 'pom.xml'
+      - '.ci/audit-build-resolution.py'
+      - '.github/workflows/build-resolution-audit.yml'
+permissions:
+  contents: read
+jobs:
+  plugins:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Resolve plugin dependencies and query advisory inventory
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          umask 077
+          mkdir -p "$tmp/home" "$tmp/repo"
+          env -i HOME="$tmp/home" JAVA_HOME="$JAVA_HOME" PATH="$PATH" LANG=C.UTF-8 MAVEN_OPTS="-Duser.home=$tmp/home" mvn -B -ntp -s .ci/maven-settings.xml "-Dmaven.repo.local=$tmp/repo" org.apache.maven.plugins:maven-dependency-plugin:3.9.0:resolve-plugins -DexcludeTransitive=false "-DoutputFile=$tmp/plugins.txt"
+          test -s "$tmp/plugins.txt"
+          cat "$tmp/plugins.txt"
+          python3 .ci/audit-build-resolution.py "$tmp/repo" "$tmp/plugins.txt"

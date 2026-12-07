@@ -1,0 +1,31 @@
+name: Isolated container validation
+on:
+  pull_request:
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
+    paths:
+      - 'Dockerfile'
+      - '.ci/patch-ubuntu-image.sh'
+      - '.dockerignore'
+      - 'pom.xml'
+      - 'src/**'
+      - '.ci/verify-container.sh'
+      - '.github/workflows/container-ci.yml'
+permissions:
+  contents: read
+jobs:
+  container:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build and verify isolated runtime
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          bash -n .ci/verify-container.sh
+          bash .ci/verify-container.sh

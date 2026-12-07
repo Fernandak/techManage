@@ -1,0 +1,31 @@
+name: Isolated image advisory inventory
+on:
+  pull_request:
+    branches: [main, 'fix/tm-*', 'docs/tm-*']
+    paths:
+      - 'Dockerfile'
+      - '.ci/patch-ubuntu-image.sh'
+      - '.dockerignore'
+      - 'pom.xml'
+      - 'src/**'
+      - '.ci/verify-image-audit.sh'
+      - '.ci/summarize-image-audit.py'
+      - '.github/workflows/image-audit.yml'
+permissions:
+  contents: read
+jobs:
+  image-audit:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Inventory build base and assembled runtime
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          bash -n .ci/verify-image-audit.sh
+          bash .ci/verify-image-audit.sh

@@ -1,6 +1,6 @@
 package com.techmanage.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.techmanage.entity.User;
 import com.techmanage.entity.UserType;
 import com.techmanage.service.UserService;
@@ -53,7 +53,7 @@ class UserControllerTest {
         when(userService.createUser(any(User.class))).thenReturn(mockUser);
 
         ResponseEntity<User> response = userController.createUser(mockUser);
-        assertEquals(201, response.getStatusCodeValue());
+        assertEquals(201, response.getStatusCode().value());
         assertEquals("joao@example.com", response.getBody().getEmail());
     }
 
@@ -62,7 +62,7 @@ class UserControllerTest {
         when(userService.getAllUsers()).thenReturn(List.of(getMockUser()));
 
         ResponseEntity<List<User>> response = userController.getAllUsers();
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(1, response.getBody().size());
     }
 
@@ -71,7 +71,7 @@ class UserControllerTest {
         when(userService.getUserById(1L)).thenReturn(getMockUser());
 
         ResponseEntity<User> response = userController.getUserById(1L);
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals("João Teste", response.getBody().getFullName());
     }
 
@@ -83,7 +83,7 @@ class UserControllerTest {
         when(userService.updateUser(eq(1L), any(User.class))).thenReturn(updated);
 
         ResponseEntity<User> response = userController.updateUser(1L, updated);
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals("João Atualizado", response.getBody().getFullName());
     }
 
@@ -92,7 +92,7 @@ class UserControllerTest {
         doNothing().when(userService).deleteUser(1L);
 
         ResponseEntity<String> response = userController.deleteUser(1L);
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals("Usuário deletado com sucesso", response.getBody());
     }
 }

@@ -1,7 +1,7 @@
-target/
-.git
-src/.gitignore
-README.md
-../Dockerfile
-*.iml
-*.md
+**
+!pom.xml
+!src/
+!src/**
+
+!.ci/
+!.ci/patch-ubuntu-image.sh
