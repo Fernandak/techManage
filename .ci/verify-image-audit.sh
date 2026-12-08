@@ -21,6 +21,8 @@ docker image inspect --format 'build_base_id={{.Id}} architecture={{.Architectur
 docker image inspect --format 'runtime_id={{.Id}} architecture={{.Architecture}}' "$tag"
 for image in "$builder" "$tag"; do
   docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint dpkg-query "$image" -W libssl3t64 openssl openssl-provider-legacy perl-base util-linux login
+  docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh "$image" -ec 'test ! -e /usr/bin/pebble; test ! -L /usr/bin/pebble; ! command -v pebble'
+  echo "PASS no Pebble executable in merged filesystem or PATH: $image"
   echo "Binary Java version for $image"
   docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --entrypoint java "$image" -version
  done
