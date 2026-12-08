@@ -95,4 +95,29 @@ class UserPageContractTest {
         assertEquals(2L, repository.count());
         assertEquals("existing@example.invalid", repository.findById(existing.getId()).orElseThrow().getEmail());
     }
+
+    @Test void httpRepresentationsKeepExactlyTheSixPublicFieldsAndIgnoreBodyIdOnUpdate() throws Exception {
+        User existing = create("existing@example.invalid");
+        String body = """
+                {"id":999999,"fullName":"Updated Synthetic User","email":"updated@example.invalid",
+                "phone":"+55 11 99999-9999","birthDate":"1990-01-01","userType":"VIEWER"}
+                """;
+        String expected = """
+                {"id":%d,"fullName":"Updated Synthetic User","email":"updated@example.invalid",
+                "phone":"+55 11 99999-9999","birthDate":"1990-01-01","userType":"VIEWER"}
+                """.formatted(existing.getId());
+        var strict = org.springframework.test.json.JsonCompareMode.STRICT;
+        mvc.perform(put("/api/users/{id}", existing.getId())
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(content().json(expected, strict));
+        mvc.perform(get("/api/users/{id}", existing.getId()))
+                .andExpect(status().isOk()).andExpect(content().json(expected, strict));
+        mvc.perform(get("/api/users"))
+                .andExpect(status().isOk()).andExpect(content().json("[" + expected + "]", strict));
+        mvc.perform(get("/api/users/page"))
+                .andExpect(status().isOk()).andExpect(content().json(
+                        "{\"content\":[" + expected + "],\"page\":0,\"size\":20,\"totalElements\":1,\"totalPages\":1}", strict));
+        assertEquals(1L, repository.count());
+        assertEquals("updated@example.invalid", repository.findById(existing.getId()).orElseThrow().getEmail());
+    }
 }
