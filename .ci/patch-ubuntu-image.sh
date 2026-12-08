@@ -36,4 +36,24 @@ for item in "$@"; do
     test "$(dpkg-query -W -f='${Version}' "$pkg")" = "$version"
     printf 'PATCHED %s %s\n' "$pkg" "$version"
 done
+# Pebble is an unused supervisor in the upstream image; our build runs Maven
+# and our runtime entrypoint runs Java directly. Remove only the unmanaged,
+# regular executable in the derived filesystem. If upstream packaging changes,
+# stop for human review rather than uninstalling unknown packages.
+if [ -e /usr/bin/pebble ] || [ -L /usr/bin/pebble ]; then
+    test -f /usr/bin/pebble
+    test ! -L /usr/bin/pebble
+    if dpkg-query -S /usr/bin/pebble >/dev/null 2>&1; then
+        echo 'Pebble is package-managed; review vendor-supported removal' >&2
+        exit 1
+    fi
+    rm -- /usr/bin/pebble
+    echo 'Removed unused unmanaged Pebble executable from derived filesystem'
+fi
+test ! -e /usr/bin/pebble
+test ! -L /usr/bin/pebble
+if command -v pebble >/dev/null 2>&1; then
+    echo 'Unexpected Pebble executable on PATH' >&2
+    exit 1
+fi
 rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
