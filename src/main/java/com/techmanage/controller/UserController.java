@@ -1,6 +1,7 @@
 package com.techmanage.controller;
 
-import com.techmanage.entity.User;
+import com.techmanage.dto.UserRequest;
+import com.techmanage.dto.UserResponse;
 import com.techmanage.dto.UserPageResponse;
 import com.techmanage.exception.InvalidPaginationException;
 import org.springframework.data.domain.PageRequest;
@@ -22,14 +23,14 @@ public class UserController {
     private UserService userService;
 
     @PostMapping
-    public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
-        User created = userService.createUser(user);
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest user) {
+        var created = userService.createUser(user.toEntity());
         URI location = URI.create("/api/users/" + created.getId());
-        return ResponseEntity.created(location).body(created);
+        return ResponseEntity.created(location).body(UserResponse.from(created));
     }
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers().stream().map(UserResponse::from).toList());
     }
     @GetMapping("/page")
     public ResponseEntity<UserPageResponse> getUserPage(
@@ -42,12 +43,12 @@ public class UserController {
         return ResponseEntity.ok(UserPageResponse.from(result));
     }
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(UserResponse.from(userService.getUserById(id)));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User user) {
-        return ResponseEntity.ok(userService.updateUser(id, user));
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserRequest user) {
+        return ResponseEntity.ok(UserResponse.from(userService.updateUser(id, user.toEntity())));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
